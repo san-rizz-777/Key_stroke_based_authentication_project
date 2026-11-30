@@ -20,6 +20,7 @@ from sklearn.svm import SVC
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
+from sklearn.impute import SimpleImputer
 
 CSV_PATH = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].endswith(".csv") else "data/lab_dataset.csv"
 SCALE_RANGES = [0.0, 0.05, 0.10, 0.20]   # 0.0 = no augmentation (the baseline)
@@ -76,7 +77,7 @@ def make(algo):
         clf = LGBMClassifier(n_jobs=-1,random_state=SEED,  **LGBM_conf)
 
     if algo in ["kNN", "SVM"]:
-        return Pipeline([("scale", PowerTransformer(method="yeo-johnson")), ("model", clf)])
+        return Pipeline([("imputation", SimpleImputer(strategy="median")),("scale", PowerTransformer(method="yeo-johnson")), ("model", clf)])
     else:
         return Pipeline([("scale", "passthrough"), ("model", clf)])
 
